@@ -1,0 +1,38 @@
+
+import java.util.Arrays;
+
+class Solution {
+    public long maxProduct(int[] nums) {
+        int n = nums.length;
+        Arrays.sort(nums);
+
+        long max1 = 0, max2 = 0;
+
+        // Find the two largest absolute values
+        for (int num : nums) {
+            long x = Math.abs((long) num);
+
+            if (x >= max1) {
+                max2 = max1;
+                max1 = x;
+            } else if (x > max2) {
+                max2 = x;
+            }
+        }
+
+        // Replace one element with +100000 or -100000
+        long ans = 100000L * max1 * max2;
+
+        // If n >= 4, we can replace an element
+        // outside the selected three elements.
+        if (n >= 4) {
+            long p1 = (long) nums[n - 1] * nums[n - 2] * nums[n - 3];
+
+            long p2 = (long) nums[0] * nums[1] * nums[n - 1];
+
+            ans = Math.max(ans, Math.max(p1, p2));
+        }
+
+        return ans;
+    }
+}

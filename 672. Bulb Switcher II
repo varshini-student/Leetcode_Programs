@@ -1,0 +1,61 @@
+
+import java.util.*;
+
+class Solution {
+    public int flipLights(int n, int presses) {
+
+        // Only first 6 bulbs are needed
+        n = Math.min(n, 6);
+
+        Set<Integer> states = new HashSet<>();
+
+        // Try all 16 combinations of 4 buttons
+        for (int mask = 0; mask < 16; mask++) {
+
+            int count = Integer.bitCount(mask);
+
+            // Check whether exactly 'presses' presses are possible
+            if (count > presses || (presses - count) % 2 != 0) {
+                continue;
+            }
+
+            int state = 0;
+
+            // Check each bulb
+            for (int i = 0; i < n; i++) {
+
+                int bulb = 1; // Initially ON
+
+                // Button 1: Flip all bulbs
+                if ((mask & 1) != 0) {
+                    bulb ^= 1;
+                }
+
+                // Button 2: Flip even-positioned bulbs
+                if ((mask & 2) != 0 && (i + 1) % 2 == 0) {
+                    bulb ^= 1;
+                }
+
+                // Button 3: Flip odd-positioned bulbs
+                if ((mask & 4) != 0 && (i + 1) % 2 == 1) {
+                    bulb ^= 1;
+                }
+
+                // Button 4: Flip positions 1, 4, 7, 10...
+                if ((mask & 8) != 0 && (i + 1) % 3 == 1) {
+                    bulb ^= 1;
+                }
+
+                // Store ON bulbs in bitmask
+                if (bulb == 1) {
+                    state |= (1 << i);
+                }
+            }
+
+            // Store unique configurations
+            states.add(state);
+        }
+
+        return states.size();
+    }
+}

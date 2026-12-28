@@ -1,0 +1,47 @@
+class Solution {
+    public int minLights(int[] lights) {
+        int n = lights.length;
+
+        int[] diff = new int[n + 1];
+
+        // Find the coverage of existing lights
+        for (int i = 0; i < n; i++) {
+            if (lights[i] > 0) {
+                int left = Math.max(0, i - lights[i]);
+                int right = Math.min(n - 1, i + lights[i]);
+
+                diff[left]++;
+                diff[right + 1]--;
+            }
+        }
+
+        // Mark positions already illuminated
+        boolean[] covered = new boolean[n];
+        int active = 0;
+
+        for (int i = 0; i < n; i++) {
+            active += diff[i];
+
+            if (active > 0) {
+                covered[i] = true;
+            }
+        }
+
+        // Add minimum number of new lights
+        int count = 0;
+        int coveredUntil = -1;
+
+        for (int i = 0; i < n; i++) {
+            if (!covered[i] && i > coveredUntil) {
+                count++;
+
+                // Place a new light at i + 1
+                int position = Math.min(i + 1, n - 1);
+
+                coveredUntil = Math.min(n - 1, position + 1);
+            }
+        }
+
+        return count;
+    }
+}

@@ -1,0 +1,51 @@
+
+class Solution {
+    public int maxProfit(int n, int[][] edges, int[] score) {
+        int total = 1 << n;
+
+        // prereq[v] contains all nodes that must come before v
+        int[] prereq = new int[n];
+
+        for (int[] edge : edges) {
+            int u = edge[0];
+            int v = edge[1];
+            prereq[v] |= (1 << u);
+        }
+
+        // dp[mask] = maximum profit after processing nodes in mask
+        long[] dp = new long[total];
+
+        java.util.Arrays.fill(dp, Long.MIN_VALUE);
+        dp[0] = 0;
+
+        for (int mask = 0; mask < total; mask++) {
+            if (dp[mask] == Long.MIN_VALUE) {
+                continue;
+            }
+
+            // Next position is number of processed nodes + 1
+            int position = Integer.bitCount(mask) + 1;
+
+            for (int i = 0; i < n; i++) {
+                int bit = 1 << i;
+
+                // Skip already processed nodes
+                if ((mask & bit) != 0) {
+                    continue;
+                }
+
+                // All prerequisites must be processed
+                if ((mask & prereq[i]) == prereq[i]) {
+                    int newMask = mask | bit;
+
+                    long profit = dp[mask]
+                            + (long) score[i] * position;
+
+                    dp[newMask] = Math.max(dp[newMask], profit);
+                }
+            }
+        }
+
+        return (int) dp[total - 1];
+    }
+}
